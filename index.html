@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مصروفي</title>
+<meta name="description" content="سجّل دخلك ومصروفاتك اليومية والشهرية، واعرف فاضل معاك كام — من غير نت.">
+<meta name="theme-color" content="#0E5A4A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مصروفي">
+<style>
+@font-face{font-family:"Noto Arabic";src:url("fonts/NotoSansArabic-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Arabic";src:url("fonts/NotoSansArabic-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+:root{
+  --brand:#0E5A4A; --brand2:#14795F; --lgreen:#D8EFE6; --grey:#F3F6F5;
+  --green:#0B6B3A; --greenbg:#D6F0DE; --red:#A81B2B; --redbg:#FBD9DD;
+  --amber:#8A5A00; --amberbg:#FFF1CC; --ink:#122A24; --muted:#5B716B; --line:#D6E2DD;
+  --pad:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--grey);color:var(--ink);
+  font-family:"Noto Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:17px;line-height:1.6;
+  padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) var(--pad) 8px;box-shadow:0 2px 8px rgba(10,45,38,.2)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:19px;margin:0;font-weight:700}
+.mnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;padding-bottom:2px}
+.mnav button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);color:#fff;
+  width:38px;height:34px;border-radius:10px;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
+.mnav .m{font-size:16px;font-weight:700;min-width:130px;text-align:center}
+main{padding:var(--pad);max-width:640px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--brand2);font-weight:700}
+.big{background:var(--brand);color:#fff;border:0}
+.big h2{color:#BFE3D7}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sum .box{background:rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.sum .box .lbl{font-size:13px;color:#BFE3D7}
+.sum .box .val{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:right;unicode-bidi:isolate}
+.left{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;padding:12px 14px;font-weight:700}
+.left.ok{background:var(--greenbg);color:var(--green)}
+.left.no{background:var(--redbg);color:var(--red)}
+.left .amt{font-size:27px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;margin:12px 0 2px}
+.bar i{display:block;height:100%;background:#F2C14E;border-radius:6px;transition:width .4s}
+.t{font-size:12.5px;color:#BFE3D7}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .nm{font-weight:700}
+.row .sm{font-size:13px;color:var(--muted);font-weight:400}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;font-weight:700}
+.chip{font-size:13px;font-weight:700;border-radius:9px;padding:3px 9px;white-space:nowrap}
+.chip.r{background:var(--redbg);color:var(--red)}
+.chip.g{background:var(--greenbg);color:var(--green)}
+.chip.b{background:var(--lgreen);color:var(--brand)}
+.chip.a{background:var(--amberbg);color:var(--amber)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:13px;padding:13px 18px;cursor:pointer;
+  background:var(--brand2);color:#fff;width:100%;font-size:17px}
+.btn.sec{background:#fff;color:var(--brand2);border:1.6px solid var(--brand2)}
+.btn.danger{background:#fff;color:var(--red);border:1.6px solid var(--red)}
+.btn.ghost{background:#E9F1EE;color:var(--brand)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -2px 10px rgba(10,45,38,.08)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;
+  color:var(--muted);text-decoration:none;font-size:12.5px;font-weight:700}
+nav.tabs a .ic{font-size:21px;line-height:1}
+nav.tabs a.on{color:var(--brand)}
+.actionbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:29;
+  background:#fff;border-top:1px solid var(--line);padding:9px var(--pad);display:flex;gap:9px}
+.actionbar .btn{padding:12px 10px;font-size:16.5px}
+.actionbar .btn.pri{background:var(--brand);flex:1.4}
+.actionbar .btn.sec{flex:1}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(8,30,26,.45);display:none}
+.sheet.on{display:block}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;
+  padding:16px var(--pad) calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;
+  animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 4px;font-size:18px;color:var(--brand)}
+.sheet .hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.cats button{font:inherit;font-weight:700;font-size:15px;background:#F1F6F4;color:var(--brand);
+  border:1.8px solid #DCE7E3;border-radius:12px;padding:12px 4px;cursor:pointer;min-height:54px}
+.cats button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;font:inherit;font-size:20px;font-weight:700;padding:12px;border:1.8px solid var(--line);
+  border-radius:12px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+.field input[type=text]{font-size:17px;font-weight:400}
+.field input:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(20,121,95,.14)}
+.dates{display:grid;grid-template-columns:.85fr 1.35fr .95fr;gap:9px}
+.dates select{width:100%;font:inherit;font-size:17px;font-weight:700;padding:12px 8px;border:1.8px solid var(--line);
+  border-radius:12px;background:#fff;color:var(--ink);text-align:center;appearance:none}
+.toast{position:fixed;bottom:calc(150px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);
+  background:#0B2620;color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;font-size:15px;
+  z-index:80;opacity:0;pointer-events:none;transition:opacity .25s;max-width:88vw;text-align:center}
+.toast.on{opacity:1}
+.seg{display:flex;background:#E7EFEC;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;font:inherit;font-weight:700;font-size:15.5px;padding:10px;border:0;border-radius:9px;
+  background:transparent;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(10,45,38,.12)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:15px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7}
+.tick{width:44px;height:44px;border-radius:12px;border:1.8px solid var(--line);background:#fff;
+  font-size:20px;font-weight:700;color:var(--muted);cursor:pointer;flex:0 0 auto}
+.tick.on{background:var(--greenbg);border-color:#9FD8B5;color:var(--green)}
+h2 .n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;
+  background:var(--lgreen);color:var(--brand);font-size:13px;font-weight:700;margin-inline-start:6px;padding:0 6px}
+.addmini{font:inherit;font-size:14px;font-weight:700;background:#E9F1EE;color:var(--brand);border:0;
+  border-radius:10px;padding:8px 14px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1 id="ttl">مصروفي</h1>
+  </div>
+  <div class="mnav">
+    <button id="prevM" aria-label="الشهر السابق">‹</button>
+    <span class="m" id="mLabel">ديسمبر 2026</span>
+    <button id="nextM" aria-label="الشهر الجاي">›</button>
+  </div>
+</header>
+
+<main>
+  <section id="v-home">
+    <div class="card big">
+      <h2>فاضل من الشهر</h2>
+      <div class="sum">
+        <div class="box"><div class="lbl">الدخل</div><div class="val" id="sInc">0</div></div>
+        <div class="box"><div class="lbl">المصروفات</div><div class="val" id="sExp">0</div></div>
+      </div>
+      <div class="bar"><i id="sBar" style="width:0%"></i></div>
+      <div class="t" id="sPct">0%</div>
+      <div id="leftBox" style="margin-top:12px"></div>
+      <div class="t" id="sRecv" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>المصروفات فين</h2>
+      <div id="homeBreak"></div>
+    </div>
+    <div class="card">
+      <h2>آخر المصروفات</h2>
+      <div id="homeLast"></div>
+    </div>
+  </section>
+
+  <section id="v-exp" hidden>
+    <div class="seg">
+      <button id="segDaily" class="on">يومي</button>
+      <button id="segMonthly">شهري</button>
+    </div>
+    <div id="expBody"></div>
+  </section>
+
+  <section id="v-inc" hidden>
+    <div class="card">
+      <h2>مصادر الدخل</h2>
+      <div id="incList"></div>
+      <div class="row" style="border-top:2px solid var(--brand);border-bottom:0;margin-top:6px">
+        <div class="nm">الإجمالي</div>
+        <div class="num" id="incTotal">0</div>
+      </div>
+      <button class="addmini" id="addInc" style="margin-top:10px">+ مصدر دخل</button>
+      <div class="note" style="margin-top:8px">اضغط على أي مصدر عشان تعدّل اسمه أو مبلغه، وعلّم ✓ لما تقبضه.</div>
+    </div>
+  </section>
+
+  <section id="v-more" hidden>
+    <div class="card">
+      <h2>تصدير</h2>
+      <button class="btn" id="btnCsv" style="margin-bottom:10px">صدّر إكسل (CSV)</button>
+      <button class="btn ghost" id="btnJson">نسخة احتياطية (ملف)</button>
+      <div class="note" style="margin-top:8px">الملف فيه كل حاجة: الدخل والمصروفات اليومية والشهرية.</div>
+    </div>
+    <div class="card">
+      <h2>استرجاع</h2>
+      <input type="file" id="fileJson" accept=".json,application/json" style="display:none">
+      <button class="btn ghost" id="btnRestore">استرجع نسخة احتياطية</button>
+    </div>
+    <div class="card">
+      <h2>الأمان</h2>
+      <div class="note">كل بياناتك على جهازك بس، مفيش سيرفر ومفيش حساب. لو مسحت بيانات المتصفح هتضيع، فخد نسخة احتياطية من وقت للتاني.</div>
+      <button class="btn danger" id="btnWipe" style="margin-top:10px">امسح كل حاجة</button>
+    </div>
+    <div class="card">
+      <h2>عن التطبيق</h2>
+      <div class="note">مصروفي — الإصدار 1.0. بيشتغل أوفلاين بعد أول فتحة. عشان تثبته: من كروم اختار «إضافة إلى الشاشة الرئيسية».</div>
+    </div>
+  </section>
+</main>
+
+<div class="actionbar" id="actionbar">
+  <button class="btn pri" id="fabExp">+ مصروف</button>
+  <button class="btn sec" id="fabInc">+ دخل</button>
+</div>
+
+<nav class="tabs">
+  <a href="#/home" data-v="home" class="on"><span class="ic">📊</span>الرئيسية</a>
+  <a href="#/exp" data-v="exp"><span class="ic">🧾</span>المصروفات</a>
+  <a href="#/inc" data-v="inc"><span class="ic">💵</span>الدخل</a>
+  <a href="#/more" data-v="more"><span class="ic">⚙️</span>تاني</a>
+</nav>
+
+<div class="sheet" id="sheet">
+  <div class="panel">
+    <h3 id="shTitle">سجّل مصروف</h3>
+    <p class="hint" id="shHint">اختار النوع، اكتب المبلغ، واضغط حفظ.</p>
+    <div class="cats" id="shCats"></div>
+    <div id="shForm" hidden>
+      <div class="field">
+        <label>المبلغ</label>
+        <input type="number" id="shAmt" inputmode="decimal" step="0.01" min="0" placeholder="0">
+      </div>
+      <div class="field" id="shNameWrap" hidden>
+        <label>الاسم / البيان</label>
+        <input type="text" id="shName" placeholder="">
+      </div>
+      <div class="dates" id="shDateRow">
+        <div class="field">
+          <label>اليوم</label>
+          <input type="number" id="shDay" inputmode="numeric" min="1" max="31" step="1">
+        </div>
+        <div class="field">
+          <label>الشهر</label>
+          <select id="shMon"></select>
+        </div>
+        <div class="field">
+          <label>السنة</label>
+          <input type="number" id="shYear" inputmode="numeric" min="2000" max="2100" step="1">
+        </div>
+      </div>
+      <button class="btn" id="shSave" style="margin-top:6px">حفظ</button>
+      <button class="btn danger" id="shDel" style="margin-top:8px" hidden>امسح</button>
+      <button class="btn ghost" id="shCancel" style="margin-top:8px">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
