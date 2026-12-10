@@ -12,17 +12,17 @@
   function isoOf(y, m, d) { return y + '-' + pad2(m + 1) + '-' + pad2(d); }
   function todayISO() { var d = new Date(); return isoOf(d.getFullYear(), d.getMonth(), d.getDate()); }
 
+  function incomeDefaults() {
+    return ['راتب', 'حوافز', 'دخل إضافي ١', 'دخل إضافي ٢'].map(function (n) {
+      return { id: uid('i'), name: n, amount: 0, got: {} };
+    });
+  }
+
   function blank() {
     return {
-      v: 3,
+      v: 4,
       month: curMonth(),
-      incomes: [
-        { id: uid('i'), name: 'راتب المدرسة', amount: 8500, got: {} },
-        { id: uid('i'), name: 'راتب الصيدلية', amount: 0, got: {} },
-        { id: uid('i'), name: 'حوافز', amount: 0, got: {} },
-        { id: uid('i'), name: 'دخل إضافي ١', amount: 0, got: {} },
-        { id: uid('i'), name: 'دخل إضافي ٢', amount: 0, got: {} }
-      ],
+      incomes: incomeDefaults(),
       monthly: ['إيجار', 'كهرباء', 'غاز', 'مياه', 'نت', 'موبايل'].map(function (n) {
         return { id: uid('m'), name: n, amount: 0, paid: {} };
       }),
@@ -39,32 +39,28 @@
     migrate();
   }
 
-  /* ترحيل: نشيل «دروس» لو لسه فاضي، ونسمّي المصادر بالاسم الصح، ونضيف البنود الناقصة */
+  /* ترحيل: بنلمس الافتراضيات بس لو المستخدم لسه ما سجلش أي حاجة.
+     أي بيانات حقيقية على الجهاز بتفضل زي ما هي. */
   function migrate() {
-    if (st.v === 3) return;
+    if (st.v === 4) return;
     var untouched = function (x) {
       return !Number(x.amount) && (!x.got || Object.keys(x.got).length === 0);
     };
     st.incomes = st.incomes.filter(function (x) {
       return !(x.name === 'دروس' && untouched(x));
     });
-    st.incomes.forEach(function (x) {
-      if (x.name === 'راتب') x.name = 'راتب المدرسة';
-      if (x.name === 'حافز') x.name = 'حوافز';
-    });
-    [['راتب المدرسة', 8500], ['راتب الصيدلية', 0], ['حوافز', 0],
-     ['دخل إضافي ١', 0], ['دخل إضافي ٢', 0]].forEach(function (d) {
-      var has = st.incomes.some(function (x) { return x.name === d[0]; });
-      if (!has) st.incomes.push({ id: uid('i'), name: d[0], amount: d[1], got: {} });
-    });
-    var order = ['راتب المدرسة', 'راتب الصيدلية', 'حوافز', 'دخل إضافي ١', 'دخل إضافي ٢'];
-    st.incomes.sort(function (a, b) {
-      var ia = order.indexOf(a.name), ib = order.indexOf(b.name);
-      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    });
-    st.v = 3;
+    var anyMoney = st.incomes.some(function (x) {
+          return Number(x.amount) || (x.got && Object.keys(x.got).length);
+        })
+        || st.monthly.some(function (x) {
+          return Number(x.amount) || (x.paid && Object.keys(x.paid).length);
+        })
+        || st.daily.length > 0;
+    if (!anyMoney) st.incomes = incomeDefaults();
+    st.v = 4;
     save();
   }
+
   function load() {
     try { var raw = localStorage.getItem(KEY); st = raw ? JSON.parse(raw) : blank(); }
     catch (e) { st = blank(); }

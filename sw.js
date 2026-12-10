@@ -1,5 +1,5 @@
 /* مصروفي — تخزين أوفلاين، مقتصر على مسار التطبيق فقط */
-var CACHE = 'masrofi-v3';
+var CACHE = 'masrofi-v4';
 var ASSETS = [
   './', './index.html', './app.js', './manifest.webmanifest',
   './fonts/NotoSansArabic-Regular.ttf', './fonts/NotoSansArabic-Bold.ttf',
