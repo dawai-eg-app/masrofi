@@ -14,12 +14,14 @@
 
   function blank() {
     return {
-      v: 1,
+      v: 3,
       month: curMonth(),
       incomes: [
-        { id: uid('i'), name: 'راتب', amount: 8500, got: {} },
-        { id: uid('i'), name: 'دروس', amount: 0, got: {} },
-        { id: uid('i'), name: 'حافز', amount: 0, got: {} }
+        { id: uid('i'), name: 'راتب المدرسة', amount: 8500, got: {} },
+        { id: uid('i'), name: 'راتب الصيدلية', amount: 0, got: {} },
+        { id: uid('i'), name: 'حوافز', amount: 0, got: {} },
+        { id: uid('i'), name: 'دخل إضافي ١', amount: 0, got: {} },
+        { id: uid('i'), name: 'دخل إضافي ٢', amount: 0, got: {} }
       ],
       monthly: ['إيجار', 'كهرباء', 'غاز', 'مياه', 'نت', 'موبايل'].map(function (n) {
         return { id: uid('m'), name: n, amount: 0, paid: {} };
@@ -34,6 +36,34 @@
     if (!st.month) st.month = curMonth();
     st.incomes.forEach(function (x) { x.got = x.got || {}; });
     st.monthly.forEach(function (x) { x.paid = x.paid || {}; });
+    migrate();
+  }
+
+  /* ترحيل: نشيل «دروس» لو لسه فاضي، ونسمّي المصادر بالاسم الصح، ونضيف البنود الناقصة */
+  function migrate() {
+    if (st.v === 3) return;
+    var untouched = function (x) {
+      return !Number(x.amount) && (!x.got || Object.keys(x.got).length === 0);
+    };
+    st.incomes = st.incomes.filter(function (x) {
+      return !(x.name === 'دروس' && untouched(x));
+    });
+    st.incomes.forEach(function (x) {
+      if (x.name === 'راتب') x.name = 'راتب المدرسة';
+      if (x.name === 'حافز') x.name = 'حوافز';
+    });
+    [['راتب المدرسة', 8500], ['راتب الصيدلية', 0], ['حوافز', 0],
+     ['دخل إضافي ١', 0], ['دخل إضافي ٢', 0]].forEach(function (d) {
+      var has = st.incomes.some(function (x) { return x.name === d[0]; });
+      if (!has) st.incomes.push({ id: uid('i'), name: d[0], amount: d[1], got: {} });
+    });
+    var order = ['راتب المدرسة', 'راتب الصيدلية', 'حوافز', 'دخل إضافي ١', 'دخل إضافي ٢'];
+    st.incomes.sort(function (a, b) {
+      var ia = order.indexOf(a.name), ib = order.indexOf(b.name);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    st.v = 3;
+    save();
   }
   function load() {
     try { var raw = localStorage.getItem(KEY); st = raw ? JSON.parse(raw) : blank(); }
